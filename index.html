@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Beauti-16 Shop — Telegram Mini App</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter & Noto Sans Khmer fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Khmer', 'sans-serif'],
+          },
+          colors: {
+            tg: {
+              bg: '#f4f4f5',
+              card: '#ffffff',
+              teal: '#0d9488',
+              tealDark: '#0f766e',
+              rose: '#e11d48',
+              amber: '#d97706',
+              text: '#18181b',
+              muted: '#71717a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth scrollbar hiding for category pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Native-feel slide-up animation for cart drawer */
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Subtle fade-in for backdrop & toast */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    /* Tap highlight removal for native mobile feel */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-zinc-200 text-tg-text font-sans antialiased flex justify-center min-h-screen">
+
+  <!-- App Container (Phone frame on desktop, full width on mobile) -->
+  <div class="w-full max-w-[480px] bg-tg-bg min-h-screen relative flex flex-col shadow-2xl overflow-x-hidden">
+
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 px-4 pt-3.5 pb-3">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <!-- Brand Logo & Name -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-teal-700 flex items-center justify-center text-white shadow-sm shrink-0">
+            <!-- Sparkle / Scissors SVG Icon -->
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-[16px] font-bold text-zinc-900 leading-tight truncate">Beauti-16 Shop</h1>
+            <p id="header-subtitle" class="text-[11px] text-tg-muted truncate">Salon & Head Spa Supplies • Phnom Penh</p>
+          </div>
+        </div>
+
+        <!-- Language Toggle (EN / ខ្មែរ) -->
+        <button id="lang-toggle" type="button" class="shrink-0 flex items-center bg-zinc-100 hover:bg-zinc-200/80 border border-zinc-200 rounded-full p-0.5 text-[11px] font-semibold transition-colors">
+          <span id="lang-en" class="px-2.5 py-1 rounded-full bg-white text-teal-700 shadow-sm transition-all">EN</span>
+          <span id="lang-km" class="px-2.5 py-1 rounded-full text-zinc-500 transition-all">ខ្មែរ</span>
+        </button>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search shampoo, serum, clips, bundles..."
+          class="w-full bg-zinc-100/90 focus:bg-white border border-transparent focus:border-teal-500 rounded-xl pl-10 pr-4 py-2 text-[13px] text-zinc-800 placeholder-zinc-400 outline-none transition-all"
+        />
+      </div>
+    </header>
+
+    <!-- Wholesale Promo Banner -->
+    <div class="px-4 pt-3">
+      <div class="bg-gradient-to-r from-amber-50 to-teal-50 border border-amber-200/70 rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+        <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 text-xs font-bold">%</span>
+        <p id="promo-banner" class="text-[11.5px] text-zinc-700 leading-snug">
+          <span class="font-semibold text-teal-800">Wholesale Auto-Discount:</span> Order <span class="font-semibold">6+ units</span> of any eligible item to unlock salon bulk pricing!
+        </p>
+      </div>
+    </div>
+
+    <!-- Horizontal Scrollable Category Filter Pills -->
+    <nav class="sticky top-[109px] z-20 bg-tg-bg/95 backdrop-blur-sm py-3 px-4 border-b border-zinc-200/50">
+      <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar">
+        <!-- Pills rendered dynamically by JS -->
+      </div>
+    </nav>
+
+    <!-- Main Product Grid -->
+    <main class="flex-1 px-4 pt-3 pb-28">
+      <div id="product-count" class="text-[11.5px] font-medium text-tg-muted mb-2.5"></div>
+      <div id="product-grid" class="grid grid-cols-2 gap-3">
+        <!-- Product cards rendered dynamically by JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="empty-state" class="hidden py-12 text-center">
+        <div class="w-12 h-12 rounded-full bg-zinc-200/70 text-zinc-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+          </svg>
+        </div>
+        <p id="empty-title" class="text-sm font-semibold text-zinc-700">No products found</p>
+        <p id="empty-desc" class="text-xs text-zinc-500 mt-1">Try searching a different keyword or category.</p>
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Bar (Telegram MainButton style) -->
+    <div id="bottom-bar" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 p-3 bg-white/95 backdrop-blur-md border-t border-zinc-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] transition-transform duration-300 translate-y-full">
+      <button id="open-cart-btn" type="button" class="w-full bg-tg-teal hover:bg-tg-tealDark active:scale-[0.99] text-white rounded-xl py-3 px-4 flex items-center justify-between shadow-sm transition-all">
+        <div class="flex items-center gap-2.5">
+          <span id="bottom-item-count" class="bg-white/20 text-white text-xs font-bold px-2 py-0.5 rounded-lg">0</span>
+          <span id="bottom-view-cart-label" class="text-sm font-semibold">View Cart</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="bottom-subtotal" class="text-sm font-bold">$0.00</span>
+          <svg class="w-4 h-4 opacity-90" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </div>
+      </button>
+    </div>
+
+    <!-- Slide-up Cart Drawer Modal -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden flex items-end justify-center">
+      <!-- Backdrop -->
+      <div id="cart-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-[1px] animate-fade-in"></div>
+
+      <!-- Drawer Panel -->
+      <div class="relative w-full max-w-[480px] max-h-[90vh] bg-zinc-50 rounded-t-3xl flex flex-col shadow-2xl animate-slide-up overflow-hidden">
+        <!-- Drawer Handle & Header -->
+        <div class="bg-white px-5 pt-2.5 pb-3.5 border-b border-zinc-200/80 shrink-0">
+          <div class="w-10 h-1 bg-zinc-300 rounded-full mx-auto mb-3"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 id="cart-title" class="text-base font-bold text-zinc-900">Your Order</h2>
+              <p id="cart-subtitle" class="text-[11.5px] text-zinc-500">Review items & wholesale savings</p>
+            </div>
+            <button id="close-cart-btn" type="button" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Drawer Body -->
+        <div class="flex-1 overflow-y-auto px-4 py-3.5 space-y-4">
+          <!-- Cart Items List -->
+          <div id="cart-items-container" class="space-y-2.5">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Delivery Details Form -->
+          <div id="checkout-form-section" class="bg-white rounded-2xl p-4 border border-zinc-200/70 space-y-3">
+            <h3 id="delivery-heading" class="text-xs font-bold uppercase tracking-wider text-zinc-500">Delivery Details</h3>
+
+            <div>
+              <label id="label-salon" for="salon-name" class="block text-xs font-medium text-zinc-700 mb-1">Salon / Shop Name *</label>
+              <input id="salon-name" type="text" placeholder="e.g., Mey Mey Beauty Salon" class="w-full bg-zinc-50 border border-zinc-200 focus:border-teal-500 focus:bg-white rounded-xl px-3.5 py-2 text-[13px] outline-none transition-all" />
+            </div>
+
+            <div>
+              <label id="label-phone" for="contact-info" class="block text-xs font-medium text-zinc-700 mb-1">Phone / Telegram Handle *</label>
+              <input id="contact-info" type="text" placeholder="e.g., 012 345 678 or @username" class="w-full bg-zinc-50 border border-zinc-200 focus:border-teal-500 focus:bg-white rounded-xl px-3.5 py-2 text-[13px] outline-none transition-all" />
+            </div>
+
+            <div>
+              <label id="label-note" for="delivery-note" class="block text-xs font-medium text-zinc-700 mb-1">Location / Delivery Note</label>
+              <textarea id="delivery-note" rows="2" placeholder="e.g., Chaom Chau, Phnom Penh (Deliver after 1 PM)" class="w-full bg-zinc-50 border border-zinc-200 focus:border-teal-500 focus:bg-white rounded-xl px-3.5 py-2 text-[13px] outline-none resize-none transition-all"></textarea>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="pt-1">
+              <label id="label-payment" class="block text-xs font-medium text-zinc-700 mb-2">Payment Method</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-payment="KHQR" class="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-800 text-xs font-semibold transition-all">
+                  <span>KHQR / ABA Pay</span>
+                </button>
+                <button type="button" data-payment="COD" class="payment-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-zinc-200 bg-white text-zinc-600 text-xs font-semibold transition-all">
+                  <span id="cod-label">Cash on Delivery</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Form Validation Error -->
+            <p id="form-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+          </div>
+        </div>
+
+        <!-- Drawer Footer Totals & Submit Button -->
+        <div class="bg-white border-t border-zinc-200 px-5 pt-3 pb-5 shrink-0 space-y-2.5">
+          <div id="savings-row" class="hidden flex items-center justify-between text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1.5 rounded-lg">
+            <span id="savings-label">Wholesale Savings (6+ pcs)</span>
+            <span id="savings-amount">-$0.00</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span id="total-label" class="text-sm font-medium text-zinc-600">Total Payable</span>
+            <span id="drawer-total" class="text-lg font-bold text-zinc-900">$0.00</span>
+          </div>
+          <button id="send-order-btn" type="button" class="w-full bg-tg-teal hover:bg-tg-tealDark active:scale-[0.99] text-white font-semibold text-sm py-3.5 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+            </svg>
+            <span id="send-order-label">Send Order to Telegram</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Confirmation Modal (Telegram Bot Message Style) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black/60 backdrop-blur-[2px] animate-fade-in"></div>
+      <div class="relative w-full max-w-[420px] bg-white rounded-3xl shadow-2xl overflow-hidden animate-slide-up">
+        <!-- Top Success Banner -->
+        <div class="bg-gradient-to-br from-teal-600 to-teal-700 px-5 py-5 text-center text-white">
+          <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-2.5">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h3 id="confirm-title" class="text-lg font-bold">Order Ready for Telegram!</h3>
+          <p id="confirm-subtitle" class="text-xs text-teal-100 mt-1">Copy this summary and paste it into our seller chat.</p>
+        </div>
+
+        <!-- Bot Message Preview Box -->
+        <div class="p-4 bg-zinc-100">
+          <div class="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-sm border border-zinc-200/80">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold text-teal-700">Beauti-16 Shop Bot</span>
+              <span id="confirm-time" class="text-[10px] text-zinc-400"></span>
+            </div>
+            <pre id="order-summary-text" class="text-[12px] leading-relaxed text-zinc-800 whitespace-pre-wrap font-sans max-h-[45vh] overflow-y-auto"></pre>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="p-4 bg-white border-t border-zinc-100 flex flex-col gap-2">
+          <button id="copy-order-btn" type="button" class="w-full bg-tg-teal hover:bg-tg-tealDark text-white font-semibold text-sm py-3 rounded-xl flex items-center justify-center gap-2 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copy-btn-label">Copy Order Summary</span>
+          </button>
+          <button id="done-order-btn" type="button" class="w-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold text-sm py-2.5 rounded-xl transition-all">
+            <span id="done-btn-label">Start New Order</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg animate-fade-in"></div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TRANSLATIONS (EN / KM)
+    // =========================================================================
+    const i18n = {
+      en: {
+        subtitle: "Salon & Head Spa Supplies • Phnom Penh",
+        searchPlaceholder: "Search shampoo, serum, clips, bundles...",
+        promoBanner: '<span class="font-semibold text-teal-800">Wholesale Auto-Discount:</span> Order <span class="font-semibold">6+ units</span> of any eligible item to unlock salon bulk pricing!',
+        itemsFound: (n) => `${n} product${n === 1 ? '' : 's'} available`,
+        emptyTitle: "No products found",
+        emptyDesc: "Try searching a different keyword or category.",
+        addBtn: "+ Add",
+        viewCart: "View Cart",
+        cartTitle: "Your Order",
+        cartSubtitle: "Review items & wholesale savings",
+        deliveryHeading: "Delivery Details",
+        labelSalon: "Salon / Shop Name *",
+        placeholderSalon: "e.g., Mey Mey Beauty Salon",
+        labelPhone: "Phone / Telegram Handle *",
+        placeholderPhone: "e.g., 012 345 678 or @username",
+        labelNote: "Location / Delivery Note",
+        placeholderNote: "e.g., Chaom Chau, Phnom Penh (Deliver after 1 PM)",
+        labelPayment: "Payment Method",
+        codLabel: "Cash on Delivery",
+        savingsLabel: "Wholesale Savings (6+ pcs)",
+        totalLabel: "Total Payable",
+        sendOrder: "Send Order to Telegram",
+        confirmTitle: "Order Ready for Telegram!",
+        confirmSubtitle: "Copy this summary and paste it into our seller chat.",
+        copyBtn: "Copy Order Summary",
+        copiedToast: "Order summary copied to clipboard!",
+        doneBtn: "Start New Order",
+        errorRequired: "Please enter your Salon Name and Phone / Telegram handle.",
+        bulkBadge: (min, price) => `${min}+ pcs: $${price.toFixed(2)}`,
+        wholesaleApplied: "Wholesale price applied!",
+        categories: {
+          all: "All",
+          hair_care: "Hair Care",
+          color: "Color & Chemicals",
+          tools: "Tools & Clips",
+          bundles: "Bundles / Head Spa"
+        }
+      },
+      km: {
+        subtitle: "ផ្គត់ផ្គង់គ្រឿងសាឡន និង Head Spa • ភ្នំពេញ",
+        searchPlaceholder: "ស្វែងរកសាប៊ូ សេរ៉ូម ដង្កៀប ឬឈុត...",
+        promoBanner: '<span class="font-semibold text-teal-800">បញ្ចុះតម្លៃបោះដុំស្វ័យប្រវត្តិ៖</span> កុម្ម៉ង់ <span class="font-semibold">6 មុខឡើងទៅ</span> ដើម្បីទទួលបានតម្លៃពិសេស!',
+        itemsFound: (n) => `មាន ${n} មុខទំនិញ`,
+        emptyTitle: "រកមិនឃើញទំនិញទេ",
+        emptyDesc: "សូមសាកល្បងស្វែងរកពាក្យផ្សេង ឬប្តូរប្រភេទទំនិញ។",
+        addBtn: "+ បញ្ចូល",
+        viewCart: "មើលកន្ត្រក",
+        cartTitle: "ការបញ្ជាទិញរបស់អ្នក",
+        cartSubtitle: "ពិនិត្យមើលទំនិញ និងប្រាក់ចំណេញបោះដុំ",
+        deliveryHeading: "ព័ត៌មានដឹកជញ្ជូន",
+        labelSalon: "ឈ្មោះហាងសាឡន *",
+        placeholderSalon: "ឧ. ហាងសាឡន ម៉ីម៉ី",
+        labelPhone: "លេខទូរស័ព្ទ / Telegram *",
+        placeholderPhone: "ឧ. 012 345 678 ឬ @username",
+        labelNote: "ទីតាំង / ចំណាំផ្សេងៗ",
+        placeholderNote: "ឧ. ចោមចៅ ភ្នំពេញ (ដឹកក្រោយម៉ោង 1 រសៀល)",
+        labelPayment: "វិធីទូទាត់ប្រាក់",
+        codLabel: "ទូទាត់ពេលទទួលទំនិញ",
+        savingsLabel: "សន្សំបានពីតម្លៃបោះដុំ (6+)",
+        totalLabel: "ទឹកប្រាក់សរុប",
+        sendOrder: "ផ្ញើការបញ្ជាទិញទៅ Telegram",
+        confirmTitle: "រៀបចំការបញ្ជាទិញរួចរាល់!",
+        confirmSubtitle: "សូមចុច Copy សង្ខេបខាងក្រោម រួចផ្ញើចូលឆាតលក់។",
+        copyBtn: "Copy សង្ខេបការបញ្ជាទិញ",
+        copiedToast: "បាន Copy សង្ខេបការបញ្ជាទិញរួចរាល់!",
+        doneBtn: "បញ្ជាទិញថ្មី",
+        errorRequired: "សូមបំពេញឈ្មោះហាង និងលេខទូរស័ព្ទ/Telegram របស់អ្នក។",
+        bulkBadge: (min, price) => `${min}+: $${price.toFixed(2)}`,
+        wholesaleApplied: "បានអនុវត្តតម្លៃបោះដុំ!",
+        categories: {
+          all: "ទាំងអស់",
+          hair_care: "ថែរក្សាសក់",
+          color: "ថ្នាំពណ៌ & គីមី",
+          tools: "ឧបករណ៍ & ដង្កៀប",
+          bundles: "ឈុត & Head Spa"
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. PRODUCT CATALOG (WITH INLINE SVG ILLUSTRATIONS)
+    // =========================================================================
+    const products = [
+      {
+        id: "shampoo-1000",
+        category: "hair_care",
+        nameEn: "Salon-Grade Keratin Shampoo",
+        nameKm: "សាប៊ូកក់សក់ Keratin ថ្នាក់ហាង",
+        unit: "1000ml",
+        price: 8.50,
+        wholesaleMin: 6,
+        wholesalePrice: 6.50,
+        bg: "bg-teal-50",
+        accent: "#0d9488",
+        icon: `<svg viewBox="0 0 64 64" class="w-16 h-16" fill="none"><rect x="24" y="10" width="16" height="6" rx="2" fill="#0f766e"/><path d="M29 16h6v6h-6z" fill="#14b8a6"/><rect x="19" y="22" width="26" height="34" rx="6" fill="#0d9488"/><rect x="22" y="30" width="20" height="16" rx="3" fill="#ffffff" fill-opacity="0.9"/><circle cx="32" cy="38" r="4" fill="#ccfbf1"/><path d="M28 10h12" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "heat-serum",
+        category: "hair_care",
+        nameEn: "Heat Protectant Hair Serum",
+        nameKm: "សេរ៉ូមការពារកម្តៅ និងបន្ទន់សក់",
+        unit: "150ml",
+        price: 7.50,
+        wholesaleMin: 6,
+        wholesalePrice: 5.80,
+        bg: "bg-amber-50",
+        accent: "#d97706",
+        icon: `<svg viewBox="0 0 64 64" class="w-16 h-16" fill="none"><rect x="27" y="11" width="10" height="7" rx="2" fill="#b45309"/><path d="M25 22c0-2.5 3-4 7-4s7 1.5 7 4l2 28a5 5 0 01-5 5H28a5 5 0 01-5-5l2-28z" fill="#f59e0b"/><path d="M32 30c-3 4-5 6.5-5 9a5 5 0 0010 0c0-2.5-2-5-5-9z" fill="#fffbeb"/></svg>`
+      },
+      {
+        id: "bleach-powder",
+        category: "color",
+        nameEn: "Dust-Free Bleaching Powder",
+        nameKm: "ម្សៅប្តូរពណ៌សក់ (ធូលីតិច)",
+        unit: "500g",
+        price: 9.00,
+        wholesaleMin: 6,
+        wholesalePrice: 7.20,
+        bg: "bg-sky-50",
+        accent: "#0284c7",
+        icon: `<svg viewBox="0 0 64 64" class="w-16 h-16" fill="none"><rect x="16" y="16" width="32" height="8" rx="3" fill="#0369a1"/><rect x="18" y="24" width="28" height="30" rx="5" fill="#0ea5e9"/><rect x="21" y="31" width="22" height="14" rx="2" fill="#e0f2fe"/><path d="M26 38h12" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="12" r="2" fill="#7dd3fc"/><circle cx="38" cy="10" r="1.5" fill="#7dd3fc"/></svg>`
+      },
+      {
+        id: "color-tube",
+        category: "color",
+        nameEn: "Popular Hair Color Tube",
+        nameKm: "ទឹកថ្នាំលាបសក់ពណ៌ពេញនិយម",
+        unit: "100ml",
+        price: 3.50,
+        wholesaleMin: 6,
+        wholesalePrice: 2.60,
+        bg: "bg-rose-50",
+        accent: "#e11d48",
+        icon: `<svg viewBox="0 0 64 64" class="w-16 h-16" fill="none"><rect x="28" y="48" width="8" height="6" rx="1.5" fill="#881337"/><path d="M20 14h24l-5 34H25L20 14z" fill="#e11d48"/><rect x="19" y="10" width="26" height="5" rx="2" fill="#be123c"/><rect x="25" y="23" width="14" height="12" rx="2" fill="#ffe4e6"/></svg>`
+      },
+      {
+        id: "mist-bottle",
+        category: "tools",
+        nameEn: "Continuous Mist Spray Bottle",
+        nameKm: "ដបបាញ់ទឹកអ័ព្ទល្អិត",
+        unit: "300ml",
+        price: 4.50,
+        wholesaleMin: 6,
+        wholesalePrice: 3.20,
+        bg: "bg-cyan-50",
+        accent: "#0891b2",
+        icon: `<svg viewBox="0 0 64 64" class="w-16 h-16" fill="none"><path d="M24 22h16v30a4 4 0 01-4 4h-8a4 4 0 01-4-4V22z" fill="#06b6d4"/><path d="M28 14h10l6 4h-4l-3 4h-9v-8z" fill="#0e7490"/><circle cx="48" cy="15" r="1.5" fill="#22d3ee"/><circle cx="52" cy="12" r="1.5" fill="#22d3ee"/><circle cx="52" cy="18" r="1.2" fill="#22d3ee"/></svg>`
+      },
+      {
+        id: "section-clips",
+        category: "tools",
+        nameEn: "Creaseless Sectioning Clips",
+        nameKm: "ដង្កៀបចាប់សក់មិនបន្សល់ស្នាម",
+        unit: "6pcs / Pack",
+        price: 3.00,
+        wholesaleMin: 6,
+        wholesalePrice: 2.10,
+        bg: "bg-pink-50",
+        accent: "#db2777",
+        icon: `<svg viewBox="0 0 64 64" class="w-16 h-16" fill="none"><path d="M14 26c12-4 24-4 36 2l-2 4c-10-3-22-3-34-1v-5z" fill="#ec4899"/><path d="M14 38c12-4 24-4 36 2l-2 4c-10-3-22-3-34-1v-5z" fill="#be185d"/></svg>`
+      },
+      {
+        id: "salon-towels",
+        category: "tools",
+        nameEn: "Microfiber Salon Towels",
+        nameKm: "កន្សែងពោះគោ Microfiber",
+        unit: "10pcs / Pack",
+        price: 12.00,
+        wholesaleMin: 6,
+        wholesalePrice: 9.50,
+        bg: "bg-indigo-50",
+        accent: "#4f46e5",
+        icon: `<svg viewBox="0 0 64 64" class="w-16 h-16" fill="none"><rect x="14" y="18" width="36" height="10" rx="4" fill="#6366f1"/><rect x="14" y="29" width="36" height="10" rx="4" fill="#818cf8"/><rect x="14" y="40" width="36" height="10" rx="4" fill="#4f46e5"/></svg>`
+      },
+      {
+        id: "nitrile-gloves",
+        category: "tools",
+        nameEn: "Nitrile Gloves Black Box",
+        nameKm: "ស្រោមដៃកៅស៊ូខ្មៅ",
+        unit: "100pcs / Box",
+        price: 5.50,
+        wholesaleMin: 6,
+        wholesalePrice: 4.30,
+        bg: "bg-zinc-100",
+        accent: "#27272a",
+        icon: `<svg viewBox="0 0 64 64" class="w-16 h-16" fill="none"><rect x="14" y="18" width="36" height="28" rx="4" fill="#27272a"/><rect x="22" y="26" width="20" height="12" rx="6" fill="#52525b"/><path d="M26 32h12" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "headspa-bundle",
+        category: "bundles",
+        nameEn: "Head Spa Starter Bundle",
+        nameKm: "ឈុតចាប់ផ្តើម Head Spa",
+        unit: "5-in-1 Set",
+        price: 38.00,
+        wholesaleMin: 6,
+        wholesalePrice: 32.00,
+        bg: "bg-emerald-50",
+        accent: "#059669",
+        icon: `<svg viewBox="0 0 64 64" class="w-16 h-16" fill="none"><rect x="12" y="26" width="40" height="26" rx="5" fill="#10b981"/><path d="M22 26v-4a10 10 0 0120 0v4" stroke="#047857" stroke-width="3.5" stroke-linecap="round"/><path d="M32 33v12M26 39h12" stroke="#ecfdf5" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "color-bundle",
+        category: "bundles",
+        nameEn: "Color Mixing Value Kit",
+        nameKm: "ឈុតលាយថ្នាំលាបសក់សន្សំសំចៃ",
+        unit: "4pcs Set",
+        price: 9.50,
+        wholesaleMin: 6,
+        wholesalePrice: 7.50,
+        bg: "bg-violet-50",
+        accent: "#7c3aed",
+        icon: `<svg viewBox="0 0 64 64" class="w-16 h-16" fill="none"><path d="M16 34h32l-4 14H20l-4-14z" fill="#8b5cf6"/><rect x="14" y="30" width="36" height="5" rx="2.5" fill="#6d28d9"/><path d="M34 14l4 16h-6l2-16z" fill="#a78bfa"/><path d="M22 18l5 12" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/></svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 3. APP STATE
+    // =========================================================================
+    let currentLang = 'en';
+    let currentCategory = 'all';
+    let searchQuery = '';
+    let paymentMethod = 'KHQR';
+    const cart = {}; // { productId: quantity }
+
+    // =========================================================================
+    // 4. DOM REFERENCES
+    // =========================================================================
+    const langToggleBtn = document.getElementById('lang-toggle');
+    const langEnBadge = document.getElementById('lang-en');
+    const langKmBadge = document.getElementById('lang-km');
+    const searchInput = document.getElementById('search-input');
+    const categoryPillsEl = document.getElementById('category-pills');
+    const productGridEl = document.getElementById('product-grid');
+    const productCountEl = document.getElementById('product-count');
+    const emptyStateEl = document.getElementById('empty-state');
+    const bottomBarEl = document.getElementById('bottom-bar');
+    const openCartBtn = document.getElementById('open-cart-btn');
+    const cartModalEl = document.getElementById('cart-modal');
+    const cartBackdropEl = document.getElementById('cart-backdrop');
+    const closeCartBtn = document.getElementById('close-cart-btn');
+    const cartItemsContainer = document.getElementById('cart-items-container');
+    const sendOrderBtn = document.getElementById('send-order-btn');
+    const formErrorEl = document.getElementById('form-error');
+    const confirmModalEl = document.getElementById('confirm-modal');
+    const copyOrderBtn = document.getElementById('copy-order-btn');
+    const doneOrderBtn = document.getElementById('done-order-btn');
+    const toastEl = document.getElementById('toast');
+
+    // =========================================================================
+    // 5. HELPERS & PRICING CALCULATIONS
+    // =========================================================================
+    function getUnitPrice(product, qty) {
+      if (qty >= product.wholesaleMin) {
+        return product.wholesalePrice;
+      }
+      return product.price;
+    }
+
+    function calculateTotals() {
+      let totalItems = 0;
+      let subtotal = 0;
+      let regularTotal = 0;
+
+      for (const [id, qty] of Object.entries(cart)) {
+        if (qty <= 0) continue;
+        const p = products.find(item => item.id === id);
+        if (!p) continue;
+        totalItems += qty;
+        regularTotal += p.price * qty;
+        subtotal += getUnitPrice(p, qty) * qty;
+      }
+
+      const savings = Math.max(0, regularTotal - subtotal);
+      return { totalItems, subtotal, savings };
+    }
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 6. RENDER FUNCTIONS
+    // =========================================================================
+    function applyLanguage() {
+      const t = i18n[currentLang];
+      document.getElementById('header-subtitle').textContent = t.subtitle;
+      searchInput.placeholder = t.searchPlaceholder;
+      document.getElementById('promo-banner').innerHTML = t.promoBanner;
+      document.getElementById('empty-title').textContent = t.emptyTitle;
+      document.getElementById('empty-desc').textContent = t.emptyDesc;
+      document.getElementById('bottom-view-cart-label').textContent = t.viewCart;
+      document.getElementById('cart-title').textContent = t.cartTitle;
+      document.getElementById('cart-subtitle').textContent = t.cartSubtitle;
+      document.getElementById('delivery-heading').textContent = t.deliveryHeading;
+      document.getElementById('label-salon').textContent = t.labelSalon;
+      document.getElementById('salon-name').placeholder = t.placeholderSalon;
+      document.getElementById('label-phone').textContent = t.labelPhone;
+      document.getElementById('contact-info').placeholder = t.placeholderPhone;
+      document.getElementById('label-note').textContent = t.labelNote;
+      document.getElementById('delivery-note').placeholder = t.placeholderNote;
+      document.getElementById('label-payment').textContent = t.labelPayment;
+      document.getElementById('cod-label').textContent = t.codLabel;
+      document.getElementById('savings-label').textContent = t.savingsLabel;
+      document.getElementById('total-label').textContent = t.totalLabel;
+      document.getElementById('send-order-label').textContent = t.sendOrder;
+      document.getElementById('confirm-title').textContent = t.confirmTitle;
+      document.getElementById('confirm-subtitle').textContent = t.confirmSubtitle;
+      document.getElementById('copy-btn-label').textContent = t.copyBtn;
+      document.getElementById('done-btn-label').textContent = t.doneBtn;
+
+      // Toggle pill styling
+      if (currentLang === 'en') {
+        langEnBadge.className = 'px-2.5 py-1 rounded-full bg-white text-teal-700 shadow-sm transition-all';
+        langKmBadge.className = 'px-2.5 py-1 rounded-full text-zinc-500 transition-all';
+      } else {
+        langKmBadge.className = 'px-2.5 py-1 rounded-full bg-white text-teal-700 shadow-sm transition-all';
+        langEnBadge.className = 'px-2.5 py-1 rounded-full text-zinc-500 transition-all';
+      }
+
+      renderCategories();
+      renderProducts();
+      renderCartDrawer();
+      updateBottomBar();
+    }
+
+    function renderCategories() {
+      const t = i18n[currentLang];
+      const keys = Object.keys(t.categories);
+      categoryPillsEl.innerHTML = keys.map(key => {
+        const isActive = key === currentCategory;
+        const classes = isActive
+          ? 'bg-tg-teal text-white shadow-sm'
+          : 'bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-50';
+        return `
+          <button type="button" data-cat="${key}" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-all ${classes}">
+            ${t.categories[key]}
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentCategory = btn.dataset.cat;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const t = i18n[currentLang];
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = products.filter(p => {
+        const matchCat = currentCategory === 'all' || p.category === currentCategory;
+        const matchSearch = !q ||
+          p.nameEn.toLowerCase().includes(q) ||
+          p.nameKm.toLowerCase().includes(q) ||
+          p.unit.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      productCountEl.textContent = t.itemsFound(filtered.length);
+
+      if (filtered.length === 0) {
+        productGridEl.innerHTML = '';
+        emptyStateEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyStateEl.classList.add('hidden');
+
+      productGridEl.innerHTML = filtered.map(p => {
+        const qty = cart[p.id] || 0;
+        const name = currentLang === 'en' ? p.nameEn : p.nameKm;
+        const isBulk = qty >= p.wholesaleMin;
+
+        const actionHtml = qty === 0
+          ? `<button type="button" data-id="${p.id}" class="btn-add w-full py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 text-xs font-bold transition-colors">
+               ${t.addBtn}
+             </button>`
+          : `<div class="flex items-center justify-between bg-tg-teal text-white rounded-xl p-0.5">
+               <button type="button" data-id="${p.id}" class="btn-dec w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/20 font-bold text-sm transition-colors">−</button>
+               <span class="text-xs font-bold tabular-nums">${qty}</span>
+               <button type="button" data-id="${p.id}" class="btn-inc w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/20 font-bold text-sm transition-colors">+</button>
+             </div>`;
+
+        return `
+          <article class="bg-white rounded-2xl border border-zinc-200/70 p-2.5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+            <div>
+              <!-- Product Visual -->
+              <div class="${p.bg} rounded-xl h-28 flex items-center justify-center relative mb-2.5">
+                ${p.icon}
+                <span class="absolute top-1.5 right-1.5 bg-white/95 text-[10px] font-bold px-2 py-0.5 rounded-full text-amber-700 border border-amber-200/80 shadow-xs">
+                  ${t.bulkBadge(p.wholesaleMin, p.wholesalePrice)}
+                </span>
+              </div>
+
+              <!-- Title & Unit -->
+              <h3 class="text-[12.5px] font-semibold text-zinc-900 leading-snug line-clamp-2 min-h-[34px]">
+                ${name}
+              </h3>
+              <p class="text-[11px] text-zinc-500 mt-0.5">${p.unit}</p>
+            </div>
+
+            <!-- Price & Action -->
+            <div class="mt-2.5 pt-2 border-t border-zinc-100 space-y-2">
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-[15px] font-bold ${isBulk ? 'text-teal-700' : 'text-zinc-900'}">
+                  $${(isBulk ? p.wholesalePrice : p.price).toFixed(2)}
+                </span>
+                ${isBulk ? `<span class="text-[11px] text-zinc-400 line-through">$${p.price.toFixed(2)}</span>` : ''}
+              </div>
+              ${actionHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Attach listeners
+      productGridEl.querySelectorAll('.btn-add').forEach(btn => {
+        btn.addEventListener('click', () => changeQty(btn.dataset.id, 1));
+      });
+      productGridEl.querySelectorAll('.btn-inc').forEach(btn => {
+        btn.addEventListener('click', () => changeQty(btn.dataset.id, 1));
+      });
+      productGridEl.querySelectorAll('.btn-dec').forEach(btn => {
+        btn.addEventListener('click', () => changeQty(btn.dataset.id, -1));
+      });
+    }
+
+    function changeQty(productId, delta) {
+      const current = cart[productId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete cart[productId];
+      } else {
+        cart[productId] = next;
+      }
+      renderProducts();
+      updateBottomBar();
+      if (!cartModalEl.classList.contains('hidden')) {
+        renderCartDrawer();
+      }
+    }
+
+    function updateBottomBar() {
+      const { totalItems, subtotal } = calculateTotals();
+      document.getElementById('bottom-item-count').textContent = totalItems;
+      document.getElementById('bottom-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+
+      if (totalItems > 0) {
+        bottomBarEl.classList.remove('translate-y-full');
+      } else {
+        bottomBarEl.classList.add('translate-y-full');
+      }
+    }
+
+    function renderCartDrawer() {
+      const t = i18n[currentLang];
+      const { totalItems, subtotal, savings } = calculateTotals();
+      const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
+
+      if (entries.length === 0) {
+        cartModalEl.classList.add('hidden');
+        return;
+      }
+
+      cartItemsContainer.innerHTML = entries.map(([id, qty]) => {
+        const p = products.find(item => item.id === id);
+        if (!p) return '';
+        const name = currentLang === 'en' ? p.nameEn : p.nameKm;
+        const unitPrice = getUnitPrice(p, qty);
+        const isBulk = qty >= p.wholesaleMin;
+
+        return `
+          <div class="bg-white rounded-2xl p-3 border border-zinc-200/70 flex items-center gap-3">
+            <div class="${p.bg} w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
+              <div class="scale-50">${p.icon}</div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h4 class="text-[12.5px] font-semibold text-zinc-900 truncate">${name}</h4>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-xs font-bold ${isBulk ? 'text-teal-700' : 'text-zinc-700'}">$${unitPrice.toFixed(2)}</span>
+                <span class="text-[10.5px] text-zinc-400">× ${qty}</span>
+                ${isBulk ? `<span class="text-[9.5px] font-bold bg-teal-50 text-teal-700 px-1.5 py-0.5 rounded">${t.wholesaleApplied}</span>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-id="${p.id}" class="drawer-dec w-7 h-7 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-sm flex items-center justify-center">−</button>
+              <span class="w-5 text-center text-xs font-bold tabular-nums">${qty}</span>
+              <button type="button" data-id="${p.id}" class="drawer-inc w-7 h-7 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 font-bold text-sm flex items-center justify-center">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      cartItemsContainer.querySelectorAll('.drawer-inc').forEach(btn => {
+        btn.addEventListener('click', () => changeQty(btn.dataset.id, 1));
+      });
+      cartItemsContainer.querySelectorAll('.drawer-dec').forEach(btn => {
+        btn.addEventListener('click', () => changeQty(btn.dataset.id, -1));
+      });
+
+      const savingsRow = document.getElementById('savings-row');
+      if (savings > 0) {
+        savingsRow.classList.remove('hidden');
+        document.getElementById('savings-amount').textContent = `-$${savings.toFixed(2)}`;
+      } else {
+        savingsRow.classList.add('hidden');
+      }
+
+      document.getElementById('drawer-total').textContent = `$${subtotal.toFixed(2)}`;
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    langToggleBtn.addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'km' : 'en';
+      applyLanguage();
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    openCartBtn.addEventListener('click', () => {
+      formErrorEl.classList.add('hidden');
+      renderCartDrawer();
+      cartModalEl.classList.remove('hidden');
+    });
+
+    closeCartBtn.addEventListener('click', () => cartModalEl.classList.add('hidden'));
+    cartBackdropEl.addEventListener('click', () => cartModalEl.classList.add('hidden'));
+
+    document.querySelectorAll('.payment-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        paymentMethod = btn.dataset.payment;
+        document.querySelectorAll('.payment-btn').forEach(b => {
+          const active = b.dataset.payment === paymentMethod;
+          b.className = active
+            ? 'payment-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-800 text-xs font-semibold transition-all'
+            : 'payment-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-zinc-200 bg-white text-zinc-600 text-xs font-semibold transition-all';
+        });
+      });
+    });
+
+    sendOrderBtn.addEventListener('click', () => {
+      const t = i18n[currentLang];
+      const salon = document.getElementById('salon-name').value.trim();
+      const contact = document.getElementById('contact-info').value.trim();
+      const note = document.getElementById('delivery-note').value.trim();
+
+      if (!salon || !contact) {
+        formErrorEl.textContent = t.errorRequired;
+        formErrorEl.classList.remove('hidden');
+        return;
+      }
+
+      formErrorEl.classList.add('hidden');
+
+      // Build Telegram-ready order summary
+      const { totalItems, subtotal, savings } = calculateTotals();
+      const lines = [
+        `🛍️ NEW ORDER — Beauti-16 Shop`,
+        `━━━━━━━━━━━━━━━━━━`,
+        `🏪 Salon: ${salon}`,
+        `📞 Contact: ${contact}`,
+        note ? `📍 Note: ${note}` : null,
+        `💳 Payment: ${paymentMethod === 'KHQR' ? 'KHQR / ABA Pay' : 'Cash on Delivery (COD)'}`,
+        `━━━━━━━━━━━━━━━━━━`,
+        `📦 Items (${totalItems}):`
+      ].filter(Boolean);
+
+      for (const [id, qty] of Object.entries(cart)) {
+        if (qty <= 0) continue;
+        const p = products.find(item => item.id === id);
+        if (!p) continue;
+        const unitPrice = getUnitPrice(p, qty);
+        const lineTotal = (unitPrice * qty).toFixed(2);
+        const bulkTag = qty >= p.wholesaleMin ? ' [Wholesale]' : '';
+        lines.push(`• ${p.nameEn} (${p.unit})\n  ${qty} × $${unitPrice.toFixed(2)}${bulkTag} = $${lineTotal}`);
+      }
+
+      lines.push(`━━━━━━━━━━━━━━━━━━`);
+      if (savings > 0) {
+        lines.push(`🎉 Wholesale Savings: -$${savings.toFixed(2)}`);
+      }
+      lines.push(`💰 TOTAL: $${subtotal.toFixed(2)}`);
+
+      document.getElementById('order-summary-text').textContent = lines.join('\n');
+      document.getElementById('confirm-time').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      cartModalEl.classList.add('hidden');
+      confirmModalEl.classList.remove('hidden');
+    });
+
+    copyOrderBtn.addEventListener('click', () => {
+      const text = document.getElementById('order-summary-text').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(i18n[currentLang].copiedToast);
+      } catch (err) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(textarea);
+    });
+
+    doneOrderBtn.addEventListener('click', () => {
+      for (const key of Object.keys(cart)) delete cart[key];
+      document.getElementById('salon-name').value = '';
+      document.getElementById('contact-info').value = '';
+      document.getElementById('delivery-note').value = '';
+      confirmModalEl.classList.add('hidden');
+      renderProducts();
+      updateBottomBar();
+    });
+
+    // Initialize app on load
+    window.addEventListener('DOMContentLoaded', applyLanguage);
+  </script>
+</body>
+</html>
